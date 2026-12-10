@@ -365,7 +365,7 @@ svg.cat{display:block;width:100%;height:auto;overflow:visible}
 .lchip{margin:6px 0 0;min-height:44px;padding:0 14px;border:var(--b);border-radius:999px;background:var(--surface);color:var(--ink);font-size:14px;box-shadow:2px 2px 0 var(--shadow);transition:transform .45s var(--spring),box-shadow .12s}
 .lchip:active{transform:translate(2px,2px) scale(.96);box-shadow:0 0 0 var(--shadow)}
 /* sheets: close button, inner scroll, 完成 stays at the bottom, footer hidden while open */
-.sheet-open .credits{visibility:hidden}
+.sheet-open .app>.credits{visibility:hidden}
 .spanel{display:flex;flex-direction:column;overflow:hidden;padding:0}
 .grab{flex:none;height:44px;padding:10px 0 0}
 #sheet-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 16px calc(18px + env(safe-area-inset-bottom))}

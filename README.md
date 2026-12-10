@@ -6,7 +6,7 @@ Can't decide where to eat? Pick a spot, and the printer cat prints you an order 
 
 This is a free, public demo of EatMeowever that covers **California only**. It is a plain static site:
 
-- No accounts, nothing saved, no server. The draw runs in your browser.
+- No accounts, no server. Settings and a city you pick stay in this browser; location coordinates are never saved. The draw runs in your browser.
 - Your location is read with the browser's location prompt and never leaves your device. You can pick a city instead.
 - The only requests are for this site's own data files and, after a draw, the Google Maps embed for the drawn place.
 
