@@ -1,6 +1,6 @@
 // EatMeowever demo: the app's Ticket Stack draw screen (printer cat, order tickets, swipe pile), ported from the prototype
-// to plain JS, with Overture places instead of a saved list. Nothing is sent or saved: only this site's data tiles and,
-// after a draw, the Google map embed are fetched. Theme, sound, language and unit are remembered in this browser only.
+// to plain JS, with Overture places instead of a saved list. Nothing is sent: only this site's data tiles and,
+// after a draw, the Google map embed are fetched. Theme, sound, language, unit and a manually chosen city are remembered in this browser only (never location coordinates).
 (()=>{
 'use strict';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -21,49 +21,49 @@ on(document,'touchstart',()=>{},{passive:true});
 const W={
  zh:{title:'今天吃什么好？',subtitle:'不用想太久，帮你选一家。',pile:'一叠点菜单',filters:'筛选',settings:'设置',petCat:'摸摸猫咪',
   notOrdered:'今天还没点单',start:'帮我选一家',startHint:'喵喵马上帮你印一张点菜单。',
-  noLoc:'你在哪里？',noLocHint:'用你的位置，或选一个加州城市。',setLoc:'选位置',lcdNoLoc:'先选位置',
+  chipChange:'更换',close:'关闭',demoBadge:'Demo · 仅限加州',pickOne:'（选一个）',filtersOn:'已套用筛选',fromCenter:'距市中心',kbHint:'Enter 就这家 · → 详细 · ← 丢掉',noLoc:'你在哪里？',noLocHint:'用你的位置，或选一个加州城市。',setLoc:'选位置',lcdNoLoc:'先选位置',
   noMatch:'没有符合的店',noMatchHint:'放宽一点距离或分类试试。',relax:'放宽筛选',noMatchLcd:'没有符合的店 · 放宽筛选',
   loading:'加载中…',loadFail:'加载不了',loadFailHint:'检查网络后再试一次。',retry:'再试一次',
   lcdPre:'符合条件',lcdPost:'家',printing:'出单中…',printed:'No.{no} 已出单',fateLcd:'★ 命中注定 ★',fate:'命中注定',fateSay:'命中注定喵！✨',
   printedLive:'出单：{name}。点两下就这家，右滑看详细，左滑丢掉',discarded:'丢掉了 {name}',skipHint:'点一下跳过',
   gestureHint:'← 左滑丢掉　点两下就这家　右滑看详细 →',reroll:'换一张',rerollLabel:'换一张：再印一张新的',choose:'就这家',chooseLabel:'就这家（Enter）',chosen:'已选好',
   look:'看详细',lookLabel:'看详细（右方向键）',discard:'丢掉',onlyOne:'只有一家符合 · 放宽筛选',
-  brand:'吃什喵茶餐厅',head:'点菜单',table:'桌 {t}',dish:'菜色',kind:'分类',area:'地区',addr:'地址',distance:'距离',footer:'谢谢光临 · 欢迎再来',stamp:'就是它',
+  brand:'吃什喵茶餐厅',head:'点菜单',table:'桌 {t}',dish:'店名',kind:'分类',area:'地区',addr:'地址',distance:'距离',distanceCity:'距市中心',footer:'谢谢光临 · 欢迎再来',stamp:'就是它',
   ticketLabel:'点菜单：{name}，{kind}。按 Enter 就这家，右方向键看详细，左方向键丢掉',
   lookTag:'今天吃这家？',chosenTag:'今天就吃这家',again:'再选一家',share:'分享',copied:'已复制，发给朋友吧',copyFailed:'无法复制，请手动复制：{name}',
-  mapTitle:'地图',mapCap:'地图由 Google 提供，用店名和地址搜索，图钉可能有点偏。营业时间请在 Google Maps 查看。',hide:'已关门/不是餐厅',hid:'已隐藏 {name}，以后不会再抽到',undo:'撤销',hiddenN:'已隐藏的店：{n} 家',clear:'清除',noAddr:'数据没有地址',caveat:'店名以英文原名为主，部分附中文名；营业状态以 Google Maps 为准。',orig:'原名',zhCredit:'中文店名 © OpenStreetMap 贡献者（ODbL）、Name Suggestion Index（BSD-3）',places:'{n} 家',chosenLive:'选好了：{name}',
+  mapTitle:'地图',mapCap:'地图由 Google 提供，打开这页就会连到 Google。图钉按坐标定位，可能有点偏。营业时间请在 Google Maps 查看。',hide:'已关门/不是餐厅',hid:'已在这台设备隐藏 {name}，可在设置里清除',undo:'撤销',hiddenN:'已隐藏的店：{n} 家',clear:'清除',noAddr:'数据没有地址',caveat:'店名以英文原名为主，部分附中文名；营业状态以 Google Maps 为准。',orig:'原名',zhCredit:'中文店名 © OpenStreetMap 贡献者（ODbL）、Name Suggestion Index（BSD-3）',places:'{n} 家',chosenLive:'选好了：{name}',
   cat:'分类',all:'全部',food:'吃的',drink:'喝的',dessert:'甜点',cuisine:'菜系',anyCuisine:'不限',more:'更多筛选',distanceLabel:'距离',unitLabel:'单位',km:'公里',mi:'英里',done:'完成',
   where:'位置',near:'在 {x} 附近',change:'改位置',me:'你的位置',countIn:'符合条件 <b id="fcount">{n}</b> 家',
-  locTitle:'你在哪里？',locSub:'这个 demo 只有加州。位置只留在这个浏览器，不会传出去。',useMine:'用我的位置',locating:'定位中…',
+  locTitle:'你在哪里？',locSub:'这个 demo 只有加州。选的城市只存在这个浏览器；定位坐标不保存，也不会传出去。',useMine:'用我的位置',locating:'定位中…',
   locDenied:'拿不到位置，请选一个城市。',locOutside:'你好像不在加州，这个 demo 只有加州的店。请选一个城市。',orCity:'或选城市',
   appearance:'外观',themeSystem:'跟随系统',themeLight:'浅色',themeDark:'深色',sound:'声音',language:'语言',
-  about:'关于',credit:'店家数据：',creditsLink:'授权与来源',privacy:'不用账号、不存任何数据，位置只留在你的设备。',hungry:'先告诉我你在哪喵～',
+  about:'关于',footLine:'店家数据 Overture Maps · 来源与关于',credit:'店家数据：',creditsLink:'授权与来源',privacy:'不用账号。选的城市只存在这个浏览器，定位坐标不保存。',hungry:'先告诉我你在哪喵～',
   pets:['喵～','肚子饿了喵','快点啦','摸摸头 ♡','今天吃什么好喵？'],impatient:['选啦喵！','还在选？','快点啦喵～','喵…又换？','肚子饿啦喵！'],
   kinds:['不限','中式','日式','韩式','东南亚','印度','墨西哥与拉美','披萨与意式','美式','地中海']},
  en:{title:'What shall we eat today?',subtitle:"No need to overthink it. We'll pick one for you.",pile:'A pile of order tickets',filters:'Filters',settings:'Settings',petCat:'Pet the cat',
   notOrdered:'No order yet today',start:'Pick one for me',startHint:'The cat will print you an order ticket right away.',
-  noLoc:'Where are you?',noLocHint:'Use your location or pick a California city.',setLoc:'Set location',lcdNoLoc:'Set a location first',
+  chipChange:'Change',close:'Close',demoBadge:'Demo · California only',pickOne:' (pick one)',filtersOn:'Filters on',fromCenter:'from city center',kbHint:'Enter: choose · →: details · ←: discard',noLoc:'Where are you?',noLocHint:'Use your location or pick a California city.',setLoc:'Set location',lcdNoLoc:'Set a location first',
   noMatch:'Nothing matches',noMatchHint:'Try a wider distance or another category.',relax:'Widen filters',noMatchLcd:'Nothing matches · widen filters',
   loading:'Loading…',loadFail:"Couldn't load places",loadFailHint:'Check your connection and try again.',retry:'Try again',
   lcdPre:'',lcdPost:'match',printing:'Printing…',printed:'No.{no} printed',fateLcd:'★ Meant to be ★',fate:'Meant to be',fateSay:'Meant to be, meow! ✨',
   printedLive:'Printed: {name}. Double-tap to choose it, swipe right for details, swipe left to discard',discarded:'Discarded {name}',skipHint:'Tap to skip',
   gestureHint:'← discard · double-tap: choose · details →',reroll:'Another',rerollLabel:'Another: print a new ticket',choose:'This one',chooseLabel:'This one (Enter)',chosen:'Chosen',
   look:'Details',lookLabel:'Details (right arrow)',discard:'Discard',onlyOne:'Only one match · widen filters',
-  brand:'EatMeowever Diner',head:'ORDER',table:'Table {t}',dish:'Dish',kind:'Type',area:'Area',addr:'Address',distance:'Distance',footer:'Thank you · Come again',stamp:'THIS ONE',
+  brand:'EatMeowever Diner',head:'ORDER',table:'Table {t}',dish:'Place',kind:'Type',area:'Area',addr:'Address',distance:'Distance',distanceCity:'From city center',footer:'Thank you · Come again',stamp:'THIS ONE',
   ticketLabel:'Order ticket: {name}, {kind}. Enter to choose it, right arrow for details, left arrow to discard',
   lookTag:'Eat here today?',chosenTag:'Eating here today',again:'Pick another',share:'Share',copied:'Copied. Paste it to a friend',copyFailed:"Couldn't copy. Copy it by hand: {name}",
-  mapTitle:'Map',mapCap:'Map by Google, found by name and address, so the pin can be a little off. Check opening hours on Google Maps.',hide:'Closed / not a restaurant',hid:'Hid {name}; it won’t be drawn again',undo:'Undo',hiddenN:'Hidden places: {n}',clear:'Clear',noAddr:'No address in the data',caveat:'Names are as listed in the source, mostly in English. Check Google Maps for opening hours and status.',orig:'Name',zhCredit:'',places:'{n} places',chosenLive:'Chosen: {name}',
+  mapTitle:'Map',mapCap:'Map by Google; opening this page connects to Google. The pin follows the listed coordinates, so it can be a little off. Check opening hours on Google Maps.',hide:'Closed / not a restaurant',hid:'Hid {name} on this device. You can clear this in Settings.',undo:'Undo',hiddenN:'Hidden places: {n}',clear:'Clear',noAddr:'No address in the data',caveat:'Names are as listed in the source, mostly in English. Check Google Maps for opening hours and status.',orig:'Name',zhCredit:'',places:'{n} places',chosenLive:'Chosen: {name}',
   cat:'Category',all:'All',food:'Food',drink:'Drinks',dessert:'Sweets',cuisine:'Cuisine',anyCuisine:'Any',more:'More filters',distanceLabel:'Distance',unitLabel:'Unit',km:'km',mi:'mi',done:'Done',
   where:'Location',near:'Near {x}',change:'Change',me:'you',countIn:'<b id="fcount">{n}</b> match',
-  locTitle:'Where are you?',locSub:'This demo covers California only. Your location stays in this browser and is never sent anywhere.',useMine:'Use my location',locating:'Locating…',
+  locTitle:'Where are you?',locSub:'This demo covers California only. A city you pick is saved only in this browser; location coordinates are never saved or sent.',useMine:'Use my location',locating:'Locating…',
   locDenied:"Couldn't get your location. Pick a city instead.",locOutside:'You seem to be outside California, and this demo only has California places. Pick a city instead.',orCity:'Or pick a city',
   appearance:'Appearance',themeSystem:'System',themeLight:'Light',themeDark:'Dark',sound:'Sound',language:'Language',
-  about:'About',credit:'Places data:',creditsLink:'Credits & source',privacy:'No account, nothing saved. Your location stays on your device.',hungry:'Tell me where you are, meow~',
+  about:'About',footLine:'Data: Overture Maps · Credits & About',credit:'Places data:',creditsLink:'Credits & source',privacy:'No account. A city you pick is saved only in this browser; location coordinates are never saved.',hungry:'Tell me where you are, meow~',
   pets:['Meow~','Hungry, meow','Hurry and pick!','Head pats ♡','What to eat, meow?'],impatient:['Pick one, meow!','Still choosing?','Hurry up, meow~','Meow… again?',"I'm hungry, meow!"],
   kinds:['Any','Chinese','Japanese','Korean','Southeast Asian','Indian','Mexican & Latin','Pizza & Italian','American','Mediterranean']}};
 let LANG=store.get('lang')||(/^zh/i.test(navigator.language)?'zh':'en');
 const t=(k,v={})=>String(W[LANG][k]??k).replace(/\{(\w+)\}/g,(_,n)=>v[n]??'');
-function showRelease(){if(META)$('#release').textContent=META.release+' · '+t('places',{n:META.places.toLocaleString()})}
+function showRelease(){const r=$('#release');if(META&&r)r.textContent=META.release+' · '+t('places',{n:META.places.toLocaleString()})}
 function applyI18n(){showRelease();root.lang=LANG==='zh'?'zh-Hans':'en';
  $$('[data-i]').forEach(el=>{const v=t(el.dataset.i);if(el.dataset.attr)el.setAttribute(el.dataset.attr,v);else el.textContent=v});
  const h=$('#h-choose');delete h.dataset.t;h.textContent=t('title');stampHead(h)}
@@ -102,6 +102,9 @@ const CITIES=[['Los Angeles','洛杉矶',34.0522,-118.2437],['San Francisco','�
 /** Great-circle distance in km. */
 function kmTo(a,b){const r=Math.PI/180,dLat=(b.y-a.y)*r,dLon=(b.x-a.x)*r,h=Math.sin(dLat/2)**2+Math.cos(a.y*r)*Math.cos(b.y*r)*Math.sin(dLon/2)**2;return 12742*Math.asin(Math.sqrt(h))}
 console.assert(Math.abs(kmTo({y:34.0522,x:-118.2437},{y:37.7749,x:-122.4194})-559)<5,'LA to SF is about 559 km');
+// Company names ("GHILMOC ENTERPRISES INC") with only the generic category are not restaurants; names with a cuisine/type are kept.
+const isCompany=p=>p.c==='restaurant'&&/\b(inc|llc|corp|corporation|enterprises)\.?$/i.test((p.n||'').trim());
+console.assert(isCompany({n:'GHILMOC ENTERPRISES INC',c:'restaurant'})&&!isCompany({n:'Tasty Buds LLC',c:'caribbean_restaurant'})&&!isCompany({n:'Taco Co Cafe',c:'restaurant'}),'isCompany');
 let META=null;const tiles=new Map(),zhTiles=new Map();
 /** The places within km of at, from the tiles that cover the circle; a tile with no places is not in META.tiles and is skipped. */
 async function placesAround(at,km){const{latStep,lonStep}=META,have=new Set(META.tiles),dLat=km/111,dLon=km/(111*Math.cos(at.y*Math.PI/180)),keys=[];
@@ -112,7 +115,7 @@ async function placesAround(at,km){const{latStep,lonStep}=META,have=new Set(META
  if(LANG==='zh'){const zk=new Set(META.zhTiles||[]);// a missing Chinese file only means English names
   await Promise.allSettled(keys.map((k,i)=>{if(!zk.has(k)||res[i].status!=='fulfilled')return;if(!zhTiles.has(k))zhTiles.set(k,fetch(`data/zh/${k}.json`,{signal:AbortSignal.timeout?.(15000)}).then(r=>r.ok?r.json():Promise.reject(r.status)).catch(e=>{zhTiles.delete(k);throw e}));
    return zhTiles.get(k).then(z=>{for(const p of res[i].value)if(z[p.i])p.z=z[p.i]})}))}
- return res.flatMap(r=>r.value??[]).map(p=>({...p,d:kmTo(at,p)})).filter(p=>p.d<=km)}
+ return res.flatMap(r=>r.value??[]).filter(p=>!isCompany(p)).map(p=>({...p,d:kmTo(at,p)})).filter(p=>p.d<=km)}
 
 /* ---------- motion helpers (from the prototype) ---------- */
 const LIN=window.CSS&&CSS.supports&&CSS.supports('transition-timing-function','linear(0, 1)');
@@ -229,7 +232,7 @@ function tick(el,to){const from=+el.textContent||0;if(from===to||RM){el.textCont
  const n=Math.min(Math.abs(to-from),12);let i=0;const go=()=>{i++;el.textContent=Math.round(from+(to-from)*i/n);restart(el,'tick');if(i<n)setTimeout(go,40+i*7)};go()}
 /* LCD count: each changed digit rolls like an odometer, up when the count grows and down when it shrinks */
 function roll(el,to){to=String(to);const from=el.dataset.n??el.textContent;el.dataset.n=to;el.getAnimations({subtree:true}).forEach(a=>a.cancel());
- if(from===to||RM||!/^\d+$/.test(from)){el.textContent=to;return}
+ if(from===to||RM||!/^\d+$/.test(from)||!/^\d+$/.test(to)){el.textContent=to;return}
  const up=+to>+from,n=Math.max(from.length,to.length),a=from.padStart(n),b=to.padStart(n);
  el.innerHTML=`<span class="sr">${to}</span>`+[...b].map((c,i)=>c===a[i]?`<span class="od" aria-hidden="true"><i>${c}</i></span>`:`<span class="od" aria-hidden="true"><span><i>${up?a[i]:c}</i><i>${up?c:a[i]}</i></span></span>`).join('');
  const cols=$$('.od>span',el);cols.forEach((c,i)=>{const k=c.animate([{transform:`translateY(${up?0:-50}%)`},{transform:`translateY(${up?-50:0}%)`}],{duration:340,delay:(cols.length-1-i)*45,easing:E,fill:'both'});
@@ -247,7 +250,8 @@ let POOL=null,LOADERR=false,refTok=0;
 // Places the user marked closed or not a restaurant; kept in memory too, so hiding works for this visit when storage is blocked.
 const HID=new Set((()=>{try{return JSON.parse(store.get('hidden')||'[]')}catch(e){return[]}})()),saveHid=()=>store.set('hidden',HID.size?JSON.stringify([...HID]):null);
 const matches=p=>!HID.has(p.i)&&(S.cat==='all'||catOf(p.c)===S.cat)&&KINDS[S.kind].test(p.c);
-async function refresh(){const tok=++refTok;
+let REFP=Promise.resolve();function refresh(){return REFP=refreshImpl()}
+async function refreshImpl(){const tok=++refTok;
  if(!LOC||!META){POOL=null;updCount();return}
  if(!POOL)updCount();
  try{const all=await placesAround(LOC,S.km);if(tok!==refTok)return;POOL=all.filter(matches);LOADERR=false}
@@ -256,19 +260,25 @@ async function refresh(){const tok=++refTok;
 const countEl=$('#count'),pickBtn=$('#pick-btn'),pickLbl=$('#pick-lbl'),hint=$('#hint'),pileEl=$('#pile'),counter=$('#counter');
 const startBtn=$('#start-btn'),peEl=$('#pile-empty'),ctrlEl=$('#ctrl'),ctrlBtns=$$('#ctrl>button'),fbtn=$('#filter-btn'),fdot=$('#fdot');
 function updSummary(){const a=[LOC?t('near',{x:LOC.label}):t('noLoc'),S.cat==='all'?t('all'):t(S.cat),+toU(S.km).toFixed(1)+' '+t(unit)];if(S.kind)a.push(W[LANG].kinds[S.kind]);
- fbtn.setAttribute('aria-label',t('filters')+'：'+a.join('，'));fbtn.title=a.join(' · ');
- const d=S.cat!==DEF.cat||S.kind!==0||Math.abs(S.km-DEF.km)>.01;if(d===fdot.hidden){fdot.hidden=!d;if(d)A(fdot,[{transform:'scale(0)'},N0],BO)}}
+ const d=S.cat!==DEF.cat||S.kind!==0||Math.abs(S.km-DEF.km)>.01;
+ fbtn.setAttribute('aria-label',t('filters')+(d?' ('+t('filtersOn')+')':'')+': '+a.join(', '));fbtn.title=a.join(' · ');fdot.title=t('filtersOn');fdot.setAttribute('aria-label',t('filtersOn'));
+ const lc=$('#loc-chip');lc.hidden=!LOC;if(LOC)lc.textContent=LOC.label+' · '+t('chipChange');
+if(d===fdot.hidden){fdot.hidden=!d;if(d)A(fdot,[{transform:'scale(0)'},N0],BO)}}
 let zeroLcd=false;
+// While the index or tiles load the LCD shows … rather than a misleading 0
+const showN=()=>roll(countEl,LOC&&!POOL&&!LOADERR?'…':POOL?POOL.length:0);
 function updCount(){const n=POOL?POOL.length:0,state=!LOC?'loc':LOADERR?'err':!POOL?'load':n?'ok':'none';
- $('#lcd-pre').textContent=t('lcdPre');$('#lcd-post').textContent=t('lcdPost');if(sheet.hidden)roll(countEl,n);
+ $('#lcd-pre').textContent=t('lcdPre');$('#lcd-post').textContent=t('lcdPost');if(sheet.hidden)showN();
  const fc=$('#fcount');if(fc)tick(fc,n);updSummary();pickBtn.classList.toggle('dim',state!=='ok');
  const [pt,ps,sb,lc]={loc:['noLoc','noLocHint','setLoc','lcdNoLoc'],err:['loadFail','loadFailHint','retry','loadFail'],load:['loading','startHint','start','loading'],
   none:['noMatch','noMatchHint','relax','noMatchLcd'],ok:['notOrdered','startHint','start','']}[state];
- $('#pe-t').textContent=t(pt);$('#pe-s').textContent=t(ps);$('span',startBtn).textContent=t(sb);pickLbl.textContent=t(state==='none'?'relax':'reroll');
+ $('#pe-t').textContent=t(pt);$('#pe-s').textContent=t(ps);$('span',startBtn).textContent=t(sb);startBtn.setAttribute('aria-label',t(sb));pickLbl.textContent=t(state==='none'?'relax':'reroll');
  if(!printing){if(lc){lcd(t(lc));zeroLcd=true}else if(zeroLcd){zeroLcd=false;lcd('')}}
  const was=startBtn.hidden;$('#pe-ico').toggleAttribute('hidden',state==='ok');peEl.classList.toggle('none',state!=='ok');
  if(was&&n&&!peEl.hidden)A(startBtn,[{transform:'scale(.4)'},N0],BO)}
-function setLoc(at,label){LOC={...at,label};rn=0;return refresh()}
+function setLoc(at,label,ci){LOC={...at,label,ci};rn=0;return refresh()}
+// A manually chosen city is remembered in this browser (its index in CITIES); geolocation coordinates never are.
+{const ci=store.get('city'),c=ci!=null&&CITIES[+ci];if(c)LOC={y:c[2],x:c[3],label:LANG==='zh'?c[1]:c[0],ci:+ci}}
 
 /* ---------- the pile ---------- */
 let T=[],orderNo=41,drag=null,raf=0,flinging=false,pos={x:0,y:0,r:0,sign:1};
@@ -276,17 +286,29 @@ const P=[{y:10,r:0,s:1},{y:15,r:-3.4,s:.965},{y:20,r:2.8,s:.93},{y:24,r:-1.6,s:.
 const pose=(i,tk)=>{const p=P[Math.min(i,3)];return tf(0,p.y,p.r+(i?0:tk.tilt),p.s)};
 let ZZ='';{let d='M0 0V2';for(let x=0;x<300;x+=10)d+=`L${x+5} 9L${x+10} 2`;ZZ=`<svg class="zz" viewBox="0 0 300 10" preserveAspectRatio="none" aria-hidden="true"><path class="f" d="${d}V0Z"/><path class="s" d="${d}V0"/></svg>`}
 const FITP={i:'sample',n:'Golden Gate Noodle House',c:'chinese_restaurant',a:'1 Market St, San Francisco',d:1.6};
-function mkTicket(p,done){orderNo++;const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+function mkTicket(p,done,old){const no=old?old.ord:++orderNo,now=old?old.at:new Date(),city=old?old.city:!!(LOC&&LOC.ci!=null),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
  const day=new Intl.DateTimeFormat(LANG==='zh'?'zh-CN':'en-US',{month:'short',day:'numeric'}).format(now);
  const kv=(k,v)=>`<div class="ln kv"><span class="k">${t(k)}</span><i class="lead"></i><span class="val">${v}</span></div>`;
  const el=document.createElement('div');el.className='tk c-'+catOf(p.c);
  el.innerHTML=`<div class="tk-in"><div class="ln br">${CATSVG}${t('brand')}</div><div class="ln hd">${t('head')}</div>
-<div class="ln mt"><span>No.${String(orderNo).padStart(4,'0')} · ${t('table',{t:String(1+orderNo%12).padStart(2,'0')})}</span><span>${day} ${hm}</span></div><div class="ln hr"></div>
+<div class="ln mt"><span>No.${String(no).padStart(4,'0')} · ${t('table',{t:String(1+no%12).padStart(2,'0')})}</span><span>${day} ${hm}</span></div><div class="ln hr"></div>
 <div class="ln dish"><span class="k">${t('dish')}</span><span class="v${done?nameCls(p):''}">${done?esc(nameOf(p)):'——'}</span></div><div class="ln hr"></div>
-${kv('kind',esc(typeLabel(p.c)))}${zhOf(p)?kv('orig',esc(shown(p.n))):kv('area',esc(areaOf(p)))}${kv('addr',esc(zhOf(p)?p.a||t('noAddr'):streetOf(p)))}${kv('distance',dstr(p.d))}
+${kv('kind',esc(typeLabel(p.c)))}${zhOf(p)?kv('orig',esc(shown(p.n))):kv('area',esc(areaOf(p)))}${kv('addr',esc(zhOf(p)?p.a||t('noAddr'):streetOf(p)))}${kv(city?'distanceCity':'distance',dstr(p.d))}
 <div class="ln ft">${t('footer')}</div>${ZZ}<span class="bst${done?' on':''}">${t('stamp')}</span><span class="dl yes">${t('look')}</span><span class="dl no">${t('discard')}</span></div>`;
  if(done)$$('.ln',el).forEach(l=>l.classList.add('on'));
- return{el,p,tilt:rnd(-1.6,1.6),ord:orderNo,in:$('.tk-in',el),yes:$('.yes',el),no:$('.no',el),done:false}}
+ return{el,p,tilt:old?old.tilt:rnd(-1.6,1.6),ord:no,at:now,city,in:$('.tk-in',el),yes:$('.yes',el),no:$('.no',el),done:false}}
+/* Language change: rebuild the pile's tickets from the same data (same number, time and tilt) so labels, names and units follow the language */
+function rerender(){if(printing||flinging||!T.length)return;
+ T=T.map(o=>{const p=(POOL&&POOL.find(x=>x.i===o.p.i))||o.p,tk=mkTicket(p,true,o);tk.done=o.done;
+  if(!o.done)$('.bst',tk.el).classList.remove('on');
+  if(o.el.classList.contains('fate')){tk.el.classList.add('fate');const s=$('.fst',o.el);if(s){const n=s.cloneNode(true);$('b',n).textContent=t('fate');tk.in.append(n)}}
+  o.el.replaceWith(tk.el);return tk});
+ layout(false);fitTicket()}
+/* After a filter or location change: a ticket whose place left the pool is thrown away and a fresh one prints; an empty pool leaves the empty state */
+function syncPile(){if(printing||flinging||drag||choosing||!sheet.hidden||!T.length||!POOL)return;
+ if(POOL.some(p=>p.i===T[0].p.i)){const c=!!(LOC&&LOC.ci!=null);T.forEach(o=>o.city=c);rerender();return}
+ repick=true;while(T.length)T.pop().el.remove();layout(false);repick=false;
+ if(POOL.length)pick(true);else{syncStart();updCount()}}
 function layout(animate){
  while(T.length>5)T.pop().el.remove();
  T.forEach((tk,i)=>{const el=tk.el,to=pose(i,tk);el.style.zIndex=20-i;el.classList.toggle('is-top',!i);el.hidden=i>3;
@@ -316,8 +338,8 @@ function syncStart(){if(fresh())setAway(true);
   peOut=A(startBtn,[N0,{transform:'scale(1.14,.74)',offset:.3},{transform:'translateY(14px) scale(.55)',opacity:0}],{duration:300,easing:'ease-in',fill:'forwards'});
   peOut.onfinish=()=>{peOut=null;peEl.hidden=true;peEl.getAnimations({subtree:true}).forEach(a=>a.cancel())}}}
 let swiped=store.get('swiped')==='1';
-function updCtl(){const done=!!(T[0]&&T[0].done);$('#ok-btn').disabled=!T.length||printing||done;$('#ok-lbl').textContent=t(done?'chosen':'choose');$('#look-btn').disabled=!T.length||printing;
- if(!printing)hint.textContent=T.length&&!swiped&&!done?t('gestureHint'):''}
+function updCtl(){const done=!!(T[0]&&T[0].done);pickBtn.disabled=!T.length;$('#ok-btn').disabled=!T.length||printing||done;$('#ok-lbl').textContent=t(done?'chosen':'choose');$('#look-btn').disabled=!T.length||printing;
+ if(!printing)hint.textContent=T.length&&!swiped&&!done?t(matchMedia('(hover:hover) and (pointer:fine)').matches?'kbHint':'gestureHint'):''}
 function choose(pool,discard){const used=new Set(T.map(x=>x.p.i));if(discard)used.add(discard);
  let c=pool.filter(p=>!used.has(p.i));if(!c.length)c=pool.filter(p=>p.i!==(discard||(T[0]&&T[0].p.i)));if(!c.length)c=pool;return c[Math.random()*c.length|0]}
 
@@ -334,10 +356,10 @@ function feed(tk,ln){const h0=tk.el.offsetHeight;ln.classList.add('on');if(skipp
 const lcdN=$('#lcd-n'),lcdM=$('#lcd-msg');let lcdT=0;
 function lcd(m,ms){clearTimeout(lcdT);lcdM.textContent=m||'';lcdM.hidden=!m;lcdN.hidden=!!m;if(m&&ms)lcdT=setTimeout(()=>{lcd('');if(zeroLcd)updCount()},ms)}
 let TKH=300;
-/* the dish name shrinks to fit one line; below ~62% it wraps onto two lines instead (wrap=false while the names shuffle, so the ticket height stays put) */
+/* the dish name shrinks to fit one line; below ~80% it wraps onto two lines instead (wrap=false while the names shuffle, so the ticket height stays put) */
 function fitV(v,wrap=true){v.style.fontSize='';v.classList.remove('wrap2');if(v.scrollWidth<=v.clientWidth+1)return;const fs=parseFloat(getComputedStyle(v).fontSize),k=v.clientWidth/v.scrollWidth*.97;
- if(k>=.62||!wrap){v.style.fontSize=(fs*k).toFixed(1)+'px';return}
- v.classList.add('wrap2');v.style.fontSize=(fs*Math.min(.62,k*1.8)).toFixed(1)+'px'}
+ if(k>=.8||!wrap){v.style.fontSize=(fs*k).toFixed(1)+'px';return}
+ v.classList.add('wrap2');v.style.fontSize=(fs*Math.min(.8,k*1.8)).toFixed(1)+'px'}
 function fitTicket(){const h=pileEl.clientHeight;if(!h||!pileEl.clientWidth)return;
  const tk=mkTicket(FITP,true),el=tk.el,v=$('.dish .v',el);orderNo--;el.style.cssText='visibility:hidden;transform:none';el.setAttribute('aria-hidden','true');pileEl.append(el);pileEl.classList.add('fitting');
  const target=h-14;let fs=16,dfs=0;pileEl.style.setProperty('--x','0px');
@@ -480,17 +502,18 @@ async function decide(inSheet){const tk=T[0];if(!tk||printing||flinging||drag||c
   live(t('chosenLive',{name:nameOf(tk.p)}))}finally{choosing=false;updCtl()}}
 
 /* ---------- sheets ---------- */
-const sheet=$('#sheet'),spanel=$('#spanel'),sbody=$('#sheet-body');let lastFocus=null,closing=false,onClose=null,openedAt=0;
+const appEl=$('.app'),sheet=$('#sheet'),spanel=$('#spanel'),sbody=$('#sheet-body');let lastFocus=null,closing=false,onClose=null,openedAt=0;
 function openSheet(html,focusSel,cb){const was=!sheet.hidden&&!closing;// already up: swap the content in place, no second slide-in
- sbody.onclick=sbody.onchange=sbody.oninput=null;sbody.innerHTML=html;sheet.hidden=false;openedAt=performance.now();closing=false;onClose=cb||null;if(!was)lastFocus=document.activeElement;spanel.style.transform='';document.body.style.overflow='hidden';
+ sbody.onclick=sbody.onchange=sbody.oninput=null;sbody.innerHTML=html;sheet.hidden=false;openedAt=performance.now();closing=false;onClose=cb||null;if(!was)lastFocus=document.activeElement;spanel.style.transform='';document.body.style.overflow='hidden';appEl.inert=true;root.classList.add('sheet-open');
  if(was);else if(RM)A(sheet,[{opacity:0},{opacity:1}],{duration:120});
  else{spanel.animate([{transform:'translateY(100%)'},N0],{duration:SP.pop.dur,easing:SP.pop.easing});$('.scrim',sheet).animate([{opacity:0},{opacity:1}],{duration:260});
   $$('.fsec,.acts>*,.dmap',spanel).forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:400,delay:120+i*35,easing:E,fill:'backwards'}))}
  const f=$(focusSel,spanel);f&&f.focus({preventScroll:true})}
 function closeSheet(){if(sheet.hidden||closing)return Promise.resolve();closing=true;const d=RM?1:260,from=spanel.style.transform||'none';
  const a=spanel.animate([{transform:from},{transform:'translateY(105%)'}],{duration:d,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'});$('.scrim',sheet).animate([{opacity:1},{opacity:0}],{duration:d,fill:'forwards'});
- return a.finished.then(()=>{sheet.hidden=true;spanel.style.transform='';sheet.getAnimations({subtree:true}).forEach(x=>x.cancel());closing=false;document.body.style.overflow='';sbody.innerHTML='';roll(countEl,POOL?POOL.length:0);
+ return a.finished.then(()=>{sheet.hidden=true;spanel.style.transform='';sheet.getAnimations({subtree:true}).forEach(x=>x.cancel());closing=false;document.body.style.overflow='';appEl.inert=false;root.classList.remove('sheet-open');sbody.innerHTML='';showN();
   const cb=onClose;onClose=null;if(cb)cb();if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})})}
+on($('#sclose'),'click',()=>closeSheet());
 on(sheet,'click',e=>{if(e.target.hasAttribute('data-close')&&performance.now()-openedAt>400)closeSheet()});
 let sd=null;
 on(spanel,'pointerdown',e=>{if(!e.target.closest('.grab,.rhead,.fhead')||e.target.closest('button,a,input,select'))return;sd={y:e.clientY,t:performance.now(),dy:0,id:e.pointerId};try{spanel.setPointerCapture(e.pointerId)}catch(_){}});
@@ -501,7 +524,7 @@ on(spanel,'pointerup',sEnd);on(spanel,'pointercancel',sEnd);
 
 const googleUrl=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([p.n,p.a].filter(Boolean).join(' '));
 const appleUrl=p=>`https://maps.apple.com/place?name=${encodeURIComponent(p.n)}&coordinate=${p.y},${p.x}`;
-const embedUrl=p=>`https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(window.EMBED_KEY)}&language=${LANG==='zh'?'zh-CN':'en'}&q=${encodeURIComponent(p.a?`${p.n}, ${p.a}`:`${p.y},${p.x}`)}`;
+const embedUrl=p=>`https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(window.EMBED_KEY)}&language=${LANG==='zh'?'zh-CN':'en'}&q=${encodeURIComponent(`${p.y},${p.x}`)}`;// by coordinates: a name and address search sometimes pins a different shop
 // The iframe sends the full page URL as referrer, because the key only accepts this site's pages.
 const mapHTML=p=>window.EMBED_KEY?`<details class="dmap" open><summary>${t('mapTitle')}</summary><iframe src="${esc(embedUrl(p))}" title="${esc(t('mapTitle')+': '+p.n)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><p class="cap">${t('mapCap')}</p></details>`:'';
 /* 分享: only the public details (name, address, map link). The phone's share sheet, else copy */
@@ -511,7 +534,7 @@ async function share(p){const text=[zhOf(p),p.n].filter(Boolean).join(' ')+'\n'+
 function openResult(p){const tk=T[0]&&T[0].p===p?T[0]:null;
  const html=()=>{const done=tk&&tk.done;
   return`<div class="rhead c-${catOf(p.c)}"><span class="rtag">${t(done?'chosenTag':'lookTag')}</span><h2 id="sh-title" class="rname${nameCls(p)}">${esc(nameOf(p))}</h2><p class="rmeta">${esc([zhOf(p)&&shown(p.n),p.a||t('noAddr')].filter(Boolean).join(' · '))}</p><span class="bst${done?' on':''}" id="r-stamp">${done?t('stamp'):''}</span></div>
-<p class="fline">${dstr(p.d)} · ${esc(typeLabel(p.c))}</p>${mapHTML(p)}<p class="fnote">${t('caveat')}</p>
+<p class="fline">${dstr(p.d)}${LOC&&LOC.ci!=null?' '+t('fromCenter'):''} · ${esc(typeLabel(p.c))}</p>${mapHTML(p)}<p class="fnote">${t('caveat')}</p>
 ${done?'':`<div class="acts"><button id="r-ok" class="btn pri">${t('choose')}</button></div>`}
 <div class="gorow"><a class="btn dstatus gobtn${done?' pri':''}" href="${esc(googleUrl(p))}" target="_blank" rel="noopener">Google Maps</a><a class="btn dstatus gobtn" href="${esc(appleUrl(p))}" target="_blank" rel="noopener">Apple Maps</a><button class="btn dstatus shbtn" id="r-share" type="button" aria-label="${t('share')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 12v7.5h14V12"/></svg></button></div>
 <div class="tlinks"><button id="r-again">${t('again')}</button><button id="r-hide">${t('hide')}</button></div>`};
@@ -523,17 +546,17 @@ ${done?'':`<div class="acts"><button id="r-ok" class="btn pri">${t('choose')}</b
  openSheet(html(),'#r-ok,.gobtn');wire()}
 function openFilters(){if(printing)return;wobble($('svg',fbtn));
  const segI={all:0,food:1,drink:2,dessert:3};
- const html=()=>`<div class="fhead"><h2 id="sh-title" class="sh2">${t('filters')}</h2><span class="fcount" aria-live="polite">${t('countIn',{n:POOL?POOL.length:0})}</span></div>
+ const html=()=>`<div class="fhead"><h2 id="sh-title" class="sh2">${t('filters')}</h2><span class="fcount">${t('countIn',{n:POOL?POOL.length:0})}</span></div>
 <div class="fbody">
  <div class="fsec"><p class="flab">${t('where')}</p><div class="bex"><span id="loc-t">${LOC?esc(t('near',{x:LOC.label})):t('noLoc')}</span><button type="button" id="f-loc">${t('change')}</button></div></div>
- <div class="fsec"><p class="flab" id="fl-cat">${t('cat')}</p><div class="chips" id="cat-chips" role="group" aria-labelledby="fl-cat">
+ <div class="fsec"><p class="flab" id="fl-cat">${t('cat')}<span class="pone">${t('pickOne')}</span></p><div class="chips" id="cat-chips" role="group" aria-labelledby="fl-cat">
   ${['all','food','drink','dessert'].map(k=>`<button class="chip" data-cat="${k}" aria-pressed="${S.cat===k}" style="--c:var(--${{all:'lemon',food:'peach',drink:'sky',dessert:'lilac'}[k]})">${k==='all'?'':'<i class="dot"></i>'}${t(k)}</button>`).join('')}</div></div>
  <div class="fsec"><p class="flab">${t('distanceLabel')}</p><div class="opts"><div class="dist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg><label class="sr" for="dist">${t('distanceLabel')}</label>
   <input id="dist" type="range" min="0.5" max="${RANGE[unit]}" step="0.5" value="${clamp(Math.round(toU(S.km)*2)/2,.5,RANGE[unit])}"><output id="dist-v" for="dist">${+(Math.round(toU(S.km)*2)/2)} ${t(unit)}</output><label class="sr" for="unit">${t('unitLabel')}</label><select id="unit"><option value="mi"${unit==='mi'?' selected':''}>${t('mi')}</option><option value="km"${unit==='km'?' selected':''}>${t('km')}</option></select></div></div></div>
- <details class="fsec dmap fmore"${S.kind?' open':''}><summary><span>${t('cuisine')}</span>${S.kind?'<i class="fbadge">1</i>':''}</summary><div class="fm-b"><div class="chips" id="kind-chips" style="flex-wrap:wrap">
+ <details class="fsec dmap fmore"${S.kind?' open':''}><summary><span>${t('cuisine')}<span class="pone">${t('pickOne')}</span></span>${S.kind?'<i class="fbadge">1</i>':''}</summary><div class="fm-b"><div class="chips" id="kind-chips" style="flex-wrap:wrap">
   ${W[LANG].kinds.map((k,i)=>`<button class="chip" data-k="${i}" aria-pressed="${S.kind===i}" style="--c:var(--pink);flex:none">${esc(k)}</button>`).join('')}</div></div></details>
 </div><div class="acts"><button id="f-done" class="btn pri">${t('done')}</button></div>`;
- openSheet(html(),'#cat-chips [aria-pressed="true"]');
+ openSheet(html(),'#cat-chips [aria-pressed="true"]',()=>{REFP.then(syncPile)});
  const changed=()=>{rn=0;refresh()};
  sbody.onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='f-done')closeSheet();else if(b.id==='f-loc')openLoc(false,true);
@@ -543,22 +566,23 @@ function openFilters(){if(printing)return;wobble($('svg',fbtn));
  dist.oninput=()=>{const v=+dist.value;S.km=unit==='mi'?v*KM_MI:v;$('#dist-v').textContent=v+' '+t(unit);changed()};
  $('#unit').onchange=e=>{unit=e.target.value;store.set('unit',unit);const v=clamp(Math.round(toU(S.km)*2)/2,.5,RANGE[unit]);dist.max=RANGE[unit];dist.value=v;dist.oninput();wobble(e.target.parentNode)}}
 on(fbtn,'click',()=>{if(sheet.hidden)openFilters()});
-/* location: the browser's location prompt, else a California city. Kept in memory only. */
+on($('#loc-chip'),'click',()=>{if(sheet.hidden&&!printing)openLoc(false)});
+/* location: the browser's location prompt, else a California city. A chosen city is remembered in this browser; coordinates from the prompt are not. */
 function openLoc(thenPick,backToFilters){
  const cities=CITIES.map(([en,zh],i)=>`<button class="chip" data-c="${i}" aria-pressed="${!!LOC&&LOC.label===(LANG==='zh'?zh:en)}">${LANG==='zh'?zh:en}</button>`).join('');
  openSheet(`<div class="fhead"><h2 id="sh-title" class="sh2">${t('locTitle')}</h2></div><p class="sub">${t('locSub')}</p>
 <button class="btn pri locbtn" id="l-me" type="button">${t('useMine')}</button><p class="lnote" id="l-note" aria-live="polite"></p>
-<div class="fsec dsec"><h3>${t('orCity')}</h3><div class="dgrid">${cities}</div></div>`,'#l-me');
+<div class="fsec dsec"><h3>${t('orCity')}</h3><div class="dgrid">${cities}</div></div>`,'#l-me',()=>{REFP.then(syncPile)});
  const done=()=>{if(backToFilters){openFilters();return}closeSheet().then(()=>{if(thenPick&&POOL&&POOL.length)pick(false)})};
  sbody.onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.c){const[en,zh,y,x]=CITIES[+b.dataset.c];wobble(b);setLoc({y,x},LANG==='zh'?zh:en).then(done);return}
+  if(b.dataset.c){const[en,zh,y,x]=CITIES[+b.dataset.c];wobble(b);store.set('city',b.dataset.c);setLoc({y,x},LANG==='zh'?zh:en,+b.dataset.c).then(done);return}
   if(b.id!=='l-me')return;const note=$('#l-note');
   if(!navigator.geolocation){note.textContent=t('locDenied');return}
   note.textContent=t('locating');b.disabled=true;
   // The timeout keeps a prompt that never answers (seen once on iPhone) from hanging the sheet.
   navigator.geolocation.getCurrentPosition(({coords})=>{b.disabled=false;const at={y:coords.latitude,x:coords.longitude};
    if(at.y<CA.s||at.y>CA.n||at.x<CA.w||at.x>CA.e){note.textContent=t('locOutside');return}
-   setLoc(at,t('me')).then(done)},()=>{b.disabled=false;note.textContent=t('locDenied')},{timeout:12000,maximumAge:300000})}}
+   store.set('city',null);setLoc(at,t('me')).then(done)},()=>{b.disabled=false;note.textContent=t('locDenied')},{timeout:12000,maximumAge:300000})}}
 /* 已关门/不是餐厅: the place leaves the pool for good (this browser), its ticket is thrown away and the next one prints */
 function hide(p){HID.add(p.i);saveHid();if(POOL)POOL=POOL.filter(x=>x.i!==p.i);updCount();
  closeSheet().then(()=>{if(T[0]&&T[0].p===p&&!T[0].done)swipe(-1);else pick(true,p.i)});
@@ -570,13 +594,13 @@ function openSettings(){if(printing)return;wobble($('svg',$('#set-btn')));
 <li class="sopt"><span>${t('language')}</span>${seg('s-lang',[['zh','中文'],['en','English']],LANG)}</li>
 <li class="srow noarr"><span id="s-hidn">${t('hiddenN',{n:HID.size})}</span><button id="s-clear" class="btn" type="button"${HID.size?'':' disabled'}>${t('clear')}</button></li>
 <li><label class="srow switch noarr" for="s-snd"><span>${t('sound')}</span><input type="checkbox" id="s-snd" role="switch"${SND?' checked':''}><span class="track" aria-hidden="true"><span class="knob"></span></span></label></li></ul>
-<p class="credits">${t('credit')} <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a> · CDLA-Permissive-2.0, Apache-2.0, CC0-1.0 · <a href="https://github.com/kennyufish/eat-meowever-demo#data-and-credits" target="_blank" rel="noopener">${t('creditsLink')}</a>${t('zhCredit')?'<br>'+t('zhCredit'):''}<br>${t('privacy')}</p>
+<p class="credits">${t('credit')} <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a>${META?' ('+META.release+')':''} · CDLA-Permissive-2.0, Apache-2.0, CC0-1.0 · <a href="https://github.com/kennyufish/eat-meowever-demo#data-and-credits" target="_blank" rel="noopener">${t('creditsLink')}</a>${t('zhCredit')?'<br>'+t('zhCredit'):''}<br>${t('privacy')}</p>
 <div class="acts"><button id="s-done" class="btn pri">${t('done')}</button></div>`,'#s-theme [aria-pressed="true"]');
  sbody.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='s-done'){closeSheet();return}
   if(b.id==='s-clear'){HID.clear();saveHid();refresh();$('#s-hidn').textContent=t('hiddenN',{n:0});b.disabled=true;return}
   const g=b.closest('.seg');if(!g)return;$$('button',g).forEach((x,i)=>{x.setAttribute('aria-pressed',x===b);if(x===b)g.style.setProperty('--i',i)});
   if(g.id==='s-theme')setTheme(b.dataset.v);
-  if(g.id==='s-lang'&&b.dataset.v!==LANG){LANG=b.dataset.v;store.set('lang',LANG);if(LOC&&LOC.label===W[LANG==='zh'?'en':'zh'].me)LOC.label=t('me');applyI18n();fitTicket();refresh();openSettings()}};
+  if(g.id==='s-lang'&&b.dataset.v!==LANG){LANG=b.dataset.v;store.set('lang',LANG);if(LOC)LOC.label=LOC.ci!=null?CITIES[LOC.ci][LANG==='zh'?1:0]:t('me');bubble.hidden=true;applyI18n();rerender();refresh().then(rerender);openSettings()}};
  $('#s-snd').onchange=e=>setSnd(e.target.checked)}
 on($('#set-btn'),'click',()=>{if(sheet.hidden)openSettings()});
 addEventListener('resize',()=>{drawPrn();fitTicket();lookStart()});
@@ -587,5 +611,5 @@ A(startBtn,[{transform:'scale(.7) rotate(-6deg)'},N0],{...BO,delay:420,fill:'bac
 A(csvg,[{transform:'scale(.2)',opacity:0},{transform:'translateY(-8px) scale(1.04,1.1)',opacity:1,offset:.6},{transform:'scale(1.06,.95)',offset:.82},N0],{duration:640,delay:350,easing:'ease-out',fill:'backwards'});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fitTicket();lookStart()});
 setTimeout(()=>{if(!LOC)say(t('hungry'),3600)},1400);
-fetch('data/meta.json').then(r=>r.json()).then(m=>{META=m;showRelease();refresh()}).catch(()=>{LOADERR=true;updCount()});
+fetch('data/meta.json').then(r=>r.json()).then(m=>{META=m;showRelease();const r=refresh();if(LOC)r.then(()=>pick(true))}).catch(()=>{LOADERR=true;updCount()});
 })();

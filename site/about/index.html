@@ -13,13 +13,15 @@
 // Same stored preferences as the demo (app.js `store`): em-lang is 'zh' or 'en', em-theme is 'light', 'dark' or unset.
 (()=>{const g=k=>{try{return localStorage.getItem('em-'+k)}catch(e){return null}};const r=document.documentElement;
  const th=g('theme');if(th)r.dataset.theme=th;
- r.lang=(g('lang')||(/^zh/i.test(navigator.language)?'zh':'en'))==='zh'?'zh-Hans':'en'})();
+ const zh=(g('lang')||(/^zh/i.test(navigator.language)?'zh':'en'))==='zh';r.lang=zh?'zh-Hans':'en';
+ document.title=zh?'关于吃什喵 · EatMeowever':'About EatMeowever · 吃什喵'})();
 </script>
 <style>
 /* About page only; colours, fonts, buttons and the cat come from ../style.css. */
 :root[lang="zh-Hans"] [data-l="en"],:root[lang="en"] [data-l="zh"]{display:none!important}
 .ab .hdr a{color:inherit;text-decoration:none}
-.lt{width:auto;padding:0 12px;font:600 14px var(--latin);color:var(--ink)}
+.ab .hdr .back{margin-left:auto;font-size:13px;white-space:nowrap}
+.lt{white-space:nowrap;flex:none;width:auto;padding:0 12px;font:600 14px var(--latin);color:var(--ink)}
 .ab-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 0 4px}
 .ab-hero .cat{width:132px;margin-bottom:6px}
 .ab-hero .cat .tail{animation:wag 2.6s ease-in-out infinite}
@@ -54,7 +56,8 @@
 <div class="app ab">
 <header class="hdr">
   <a class="brand" href="../"><b lang="zh-Hans">吃什喵</b><small>EatMeowever</small></a>
-  <button class="ib lt" id="lang" type="button"><span data-l="zh" lang="en">English</span><span data-l="en" lang="zh-Hans">简体中文</span></button>
+  <a class="back" href="../"><span data-l="zh">← 回到 Demo</span><span data-l="en">← Back to the demo</span></a>
+  <button class="ib lt" id="lang" type="button"><span data-l="zh" lang="en">English</span><span data-l="en" lang="zh-Hans">中文</span></button>
 </header>
 <main>
 <section class="ab-hero">
@@ -84,7 +87,7 @@
       <span data-l="zh">左滑丢掉，右滑看详细，一键打开地图。</span><span data-l="en">Swipe left to toss, right for details, then open it in Maps.</span></li>
     <li class="stk big"><img data-l="zh" src="img/zh-city.jpg" width="360" height="740" alt="选位置：用我的位置或选一个加州城市" loading="lazy"><img data-l="en" src="img/en-city.jpg" width="360" height="740" alt="Set location: use my location or pick a California city" loading="lazy">
       <div><b><span data-l="zh">不用账号</span><span data-l="en">No account</span></b>
-      <span data-l="zh">选一个加州城市，或用你的位置。位置只留在你的设备，什么都不存。</span><span data-l="en">Pick a California city or use your location. It stays on your device; nothing is saved.</span></div></li>
+      <span data-l="zh">选一个加州城市，或用你的位置。选的城市只存在这个浏览器；定位坐标不保存，也不会传出去。</span><span data-l="en">Pick a California city or use your location. A city you pick is saved only in this browser; location coordinates are never saved or sent.</span></div></li>
   </ul>
 </section>
 
@@ -93,9 +96,10 @@
   <ul class="ul stk card">
     <li><span data-l="zh">店家数据来自</span><span data-l="en">Places come from the</span> <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps Foundation</a> <span data-l="zh">的 Places 数据集。</span><span data-l="en">Places dataset.</span></li>
     <li><span data-l="zh">目前只有加州的店。</span><span data-l="en">California only, for now.</span></li>
+    <li><span data-l="zh">详情页里的地图由 Google 提供，打开时会连接到 Google。</span><span data-l="en">The map in the detail view is provided by Google; opening it connects to Google.</span></li>
     <li><span data-l="zh">代码以 MIT 授权开源。</span><span data-l="en">The code is open source under the MIT License.</span></li>
     <li><span data-l="zh">部分中文店名来自 OpenStreetMap，按 ODbL 授权（© OpenStreetMap 贡献者）。</span><span data-l="en">Some Chinese names come from OpenStreetMap, under the ODbL (© OpenStreetMap contributors).</span></li>
-    <li><a href="https://github.com/kennyufish/eat-meowever-demo" target="_blank" rel="noopener"><span data-l="zh">GitHub 上的源代码与完整授权说明</span><span data-l="en">Source code and full credits on GitHub</span></a></li>
+    <li><span data-l="zh">这是独立开发的开源 demo。</span><span data-l="en">An independently built open-source demo.</span> <a href="https://github.com/kennyufish/eat-meowever-demo" target="_blank" rel="noopener"><span data-l="zh">GitHub 上的源代码与完整授权说明</span><span data-l="en">Source code and full credits on GitHub</span></a></li>
   </ul>
 </section>
 
@@ -105,7 +109,7 @@
     <div class="stk card"><h3>Demo</h3><ul class="ul">
       <li><span data-l="zh">附近随机选一家</span><span data-l="en">Random picks nearby</span></li>
       <li><span data-l="zh">只有加州</span><span data-l="en">California only</span></li>
-      <li><span data-l="zh">什么都不存</span><span data-l="en">Nothing saved</span></li></ul></div>
+      <li><span data-l="zh">不用账号，只存在这个浏览器</span><span data-l="en">No account; saved only in this browser</span></li></ul></div>
     <div class="stk card full"><h3><span data-l="zh">完整版</span><span data-l="en">Full version</span></h3><ul class="ul">
       <li><span data-l="zh">你自己的餐厅库</span><span data-l="en">Your own restaurant library</span></li>
       <li><span data-l="zh">用餐记录</span><span data-l="en">Dining history</span></li>
@@ -113,7 +117,7 @@
       <li><span data-l="zh">不限加州</span><span data-l="en">Not limited to California</span></li></ul></div>
   </div>
   <a class="btn pri wl" id="waitlist" href="https://docs.google.com/forms/d/e/1FAIpQLSfqbF-Y8uDJLhokyjOGuvx20w8rZQnM1GA__J-7JvyoW_cCfA/viewform" target="_blank" rel="noopener"><span data-l="zh">加入完整版 waitlist</span><span data-l="en">Join the waitlist</span></a>
-  <p><span data-l="zh">留下邮箱，有消息时通知你。</span><span data-l="en">Leave your email and we'll let you know.</span></p>
+  <p><span data-l="zh">留下邮箱，有消息时通知你。</span><span data-l="en">Leave your email and we'll let you know.</span> <span data-l="zh">邮箱只用来在完整版上线时通知你，不做别的用途。</span><span data-l="en">Your email is only used to tell you when the full version launches, nothing else.</span></p>
 </section>
 </main>
 <p class="credits"><a href="../"><span data-l="zh">回到 demo</span><span data-l="en">Back to the demo</span></a> · <a href="https://github.com/kennyufish/eat-meowever-demo#data-and-credits" target="_blank" rel="noopener"><span data-l="zh">授权与来源</span><span data-l="en">Credits &amp; source</span></a></p>
@@ -121,6 +125,7 @@
 <script>
 // Language toggle: flips <html lang> and stores it under the demo's key, so both pages stay in step.
 document.getElementById('lang').onclick=()=>{const r=document.documentElement,zh=r.lang!=='zh-Hans';r.lang=zh?'zh-Hans':'en';
+ document.title=zh?'关于吃什喵 · EatMeowever':'About EatMeowever · 吃什喵';
  try{localStorage.setItem('em-lang',zh?'zh':'en')}catch(e){}};
 </script>
 </body>
