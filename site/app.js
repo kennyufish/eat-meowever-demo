@@ -103,7 +103,7 @@ const CITIES=[['Los Angeles','洛杉矶',34.0522,-118.2437],['San Francisco','�
 function kmTo(a,b){const r=Math.PI/180,dLat=(b.y-a.y)*r,dLon=(b.x-a.x)*r,h=Math.sin(dLat/2)**2+Math.cos(a.y*r)*Math.cos(b.y*r)*Math.sin(dLon/2)**2;return 12742*Math.asin(Math.sqrt(h))}
 console.assert(Math.abs(kmTo({y:34.0522,x:-118.2437},{y:37.7749,x:-122.4194})-559)<5,'LA to SF is about 559 km');
 // Company names ("GHILMOC ENTERPRISES INC") with only the generic category are not restaurants; names with a cuisine/type are kept.
-const isCompany=p=>p.c==='restaurant'&&/\b(inc|llc|corp|corporation|enterprises|co)\.?$/i.test((p.n||'').trim());
+const isCompany=p=>p.c==='restaurant'&&/\b(inc|llc|corp|corporation|enterprises)\.?$/i.test((p.n||'').trim());
 console.assert(isCompany({n:'GHILMOC ENTERPRISES INC',c:'restaurant'})&&!isCompany({n:'Tasty Buds LLC',c:'caribbean_restaurant'})&&!isCompany({n:'Taco Co Cafe',c:'restaurant'}),'isCompany');
 let META=null;const tiles=new Map(),zhTiles=new Map();
 /** The places within km of at, from the tiles that cover the circle; a tile with no places is not in META.tiles and is skipped. */
@@ -306,7 +306,7 @@ function rerender(){if(printing||flinging||!T.length)return;
  layout(false);fitTicket()}
 /* After a filter or location change: a ticket whose place left the pool is thrown away and a fresh one prints; an empty pool leaves the empty state */
 function syncPile(){if(printing||flinging||drag||choosing||!sheet.hidden||!T.length||!POOL)return;
- if(POOL.some(p=>p.i===T[0].p.i))return;
+ if(POOL.some(p=>p.i===T[0].p.i)){const c=!!(LOC&&LOC.ci!=null);T.forEach(o=>o.city=c);rerender();return}
  repick=true;while(T.length)T.pop().el.remove();layout(false);repick=false;
  if(POOL.length)pick(true);else{syncStart();updCount()}}
 function layout(animate){
